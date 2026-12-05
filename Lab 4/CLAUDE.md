@@ -1,0 +1,4 @@
+- Use Python 3.11; standard library only (no pip installs, no pandas).
+- Run: `python grades.py marks.csv` (prints each student's average and letter grade).
+- SPEC.md is the source of truth: ASK before changing it, never edit it silently.
+- Keep grades.py under 100 lines; use synthetic data only and never commit keys or passwords.
