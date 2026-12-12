@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101828">
+    <title>DocuMind — AI Knowledge Assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <a class="brand" href="#">
+            <span class="brand-mark">D</span>
+            <span><strong>DocuMind</strong><small>AI knowledge workspace</small></span>
+        </a>
+
+        <div class="workspace-label">WORKSPACE</div>
+        <nav class="side-nav" aria-label="Main navigation">
+            <a class="nav-link active" href="#overview"><span class="nav-icon">◫</span> Overview</a>
+            <a class="nav-link" href="#knowledge-base"><span class="nav-icon">▤</span> Knowledge base</a>
+            <a class="nav-link" href="#chat-section"><span class="nav-icon">✳</span> AI assistant</a>
+            <a class="nav-link" href="#analytics"><span class="nav-icon">▥</span> Usage & costs</a>
+        </nav>
+
+        <div class="sidebar-card">
+            <div class="sidebar-card-top"><span class="pulse-dot"></span> RAG PIPELINE <span id="pipeline-state">IDLE</span></div>
+            <p id="pipeline-file">Upload a document to start building your knowledge base.</p>
+            <div class="pipeline-progress"><div id="pipeline-bar"></div></div>
+            <ol class="pipeline-steps">
+                <li data-step="upload"><span>1</span><div><b>Upload</b><small>Save document</small></div></li>
+                <li data-step="load"><span>2</span><div><b>Extract</b><small>Read document text</small></div></li>
+                <li data-step="chunk"><span>3</span><div><b>Chunk</b><small>Split into passages</small></div></li>
+                <li data-step="embed"><span>4</span><div><b>Embed</b><small>Convert text to vectors</small></div></li>
+                <li data-step="store"><span>5</span><div><b>Store</b><small>Update vector index</small></div></li>
+                <li data-step="retrieve"><span>6</span><div><b>Retrieve</b><small>Find relevant passages</small></div></li>
+                <li data-step="generate"><span>7</span><div><b>Generate</b><small>Compose grounded answer</small></div></li>
+            </ol>
+            <ul id="pipeline-log" class="pipeline-log" aria-live="polite"></ul>
+        </div>
+
+        <div class="sidebar-bottom">
+            <div class="avatar">AI</div>
+            <div><b>OpenAI connection</b><small>Model: {{ model }}</small></div>
+            <span class="connection-dot" title="Configured on server"></span>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar" id="overview">
+            <div>
+                <div class="eyebrow">YOUR DOCUMENTS, UNDERSTOOD</div>
+                <h1>Knowledge workspace</h1>
+                <p>Ask questions, discover insights, and get answers grounded in your files.</p>
+            </div>
+            <div class="topbar-right">
+                <span class="model-pill"><span class="connection-dot"></span><span id="model-name">{{ model }}</span></span>
+                <span class="secure-pill">● Private workspace</span>
+            </div>
+        </header>
+
+        <section class="hero">
+            <div class="hero-copy">
+                <span class="hero-kicker">RETRIEVAL-AUGMENTED GENERATION</span>
+                <h2>Your documents.<br><em>One intelligent assistant.</em></h2>
+                <p>Upload your knowledge sources and let AI retrieve the most relevant passages before generating an answer.</p>
+                <a href="#knowledge-base" class="hero-button">Add your first document <span>↗</span></a>
+            </div>
+            <div class="hero-art" aria-hidden="true">
+                <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+                <div class="hero-core"><span>✳</span></div>
+                <div class="floating-card card-doc"><span class="file-symbol">PDF</span><span><b>Documents</b><small>Knowledge sources</small></span></div>
+                <div class="floating-card card-ai"><span class="ai-symbol">✦</span><span><b>AI response</b><small>Context-aware</small></span></div>
+                <div class="floating-card card-vector"><span class="vector-symbol">⌘</span><span><b>Semantic search</b><small>Relevant passages</small></span></div>
+            </div>
+        </section>
+
+        <section class="overview-grid" id="analytics">
+            <article class="metric-card">
+                <div class="metric-icon purple-icon">▤</div><div class="metric-label">Documents indexed</div>
+                <strong id="document-count">0</strong><small>Files in your knowledge base</small>
+            </article>
+            <article class="metric-card">
+                <div class="metric-icon blue-icon">▦</div><div class="metric-label">Text chunks</div>
+                <strong id="chunk-count">0</strong><small>Searchable passages</small>
+            </article>
+            <article class="metric-card">
+                <div class="metric-icon green-icon">↗</div><div class="metric-label">Tokens this session</div>
+                <strong id="total-tokens">0</strong><small>Chat + embedding tokens</small>
+            </article>
+            <article class="metric-card">
+                <div class="metric-icon amber-icon">$</div><div class="metric-label">Estimated API cost</div>
+                <strong id="total-cost">$0.00000000</strong><small>Based on configured prices</small>
+            </article>
+        </section>
+
+        <section class="content-grid">
+            <article class="panel documents-panel" id="knowledge-base">
+                <div class="panel-heading">
+                    <div><span class="section-eyebrow">YOUR KNOWLEDGE</span><h2>Document library</h2><p>Upload PDF, Word, Markdown, or text files to build your searchable knowledge base.</p></div>
+                    <span class="count-badge" id="document-count-badge">0 files</span>
+                </div>
+
+                <label class="drop-zone" id="drop-zone" for="file-input">
+                    <input id="file-input" type="file" multiple accept=".pdf,.docx,.txt,.md">
+                    <span class="upload-icon">↑</span>
+                    <strong>Drop files here or <u>browse</u></strong>
+                    <small>PDF, DOCX, TXT, MD · Up to 15 MB per request</small>
+                </label>
+                <div class="upload-row">
+                    <span id="upload-status" aria-live="polite">No files selected</span>
+                    <button class="button button-primary" id="upload-btn" type="button" onclick="uploadDocuments()">Upload & index <span>→</span></button>
+                </div>
+                <div class="library-heading"><b>Indexed documents</b><span id="embedding-model">Embedding model</span></div>
+                <ul id="document-list" class="document-list"><li class="doc-empty">Loading your documents…</li></ul>
+            </article>
+
+            <article class="panel chat-panel" id="chat-section">
+                <div class="panel-heading chat-heading">
+                    <div><span class="section-eyebrow">ASK YOUR KNOWLEDGE BASE</span><h2>AI assistant</h2><p>Ask a question and get an answer with document references.</p></div>
+                    <span class="online-badge"><i></i> Ready</span>
+                </div>
+                <div class="mode-row">
+                    <label class="toggle">
+                        <input type="checkbox" id="use-rag" checked>
+                        <span class="toggle-track"></span>
+                        <span><b>Document mode</b><small>Ground answers in uploaded files</small></span>
+                    </label>
+                    <span class="mode-tag">RAG ON</span>
+                </div>
+                <div class="suggestion-label">TRY ASKING</div>
+                <div class="suggestions">
+                    <button type="button" class="suggestion" data-prompt="Summarize the main points in my documents.">Summarize my documents</button>
+                    <button type="button" class="suggestion" data-prompt="What are the most important concepts covered?">Find key concepts</button>
+                    <button type="button" class="suggestion" data-prompt="What information is available about the main topic?">Explore a topic</button>
+                </div>
+                <label class="input-label" for="prompt">YOUR QUESTION</label>
+                <textarea id="prompt" placeholder="Ask something about your uploaded documents…" rows="4"></textarea>
+                <div class="composer-footer">
+                    <span id="status">Enter to send · Shift + Enter for a new line</span>
+                    <button class="button button-dark" id="send-btn" type="button" onclick="sendPrompt()">Ask assistant <span>↗</span></button>
+                </div>
+                <div id="error-message" class="error-message" role="alert"></div>
+                <section id="response-section" class="response-card hidden">
+                    <div class="response-top"><span class="answer-mark">✦</span><div><b>Assistant response</b><small id="response-mode">Document-grounded answer</small></div><button type="button" class="copy-button" id="copy-answer">Copy</button></div>
+                    <div id="answer" class="answer-content"></div>
+                    <div id="tool-section" class="hidden"><h4>Retrieval activity</h4><ul id="tool-calls" class="tool-calls"></ul></div>
+                    <div id="sources-section" class="sources-section hidden"><div class="sources-title"><b>Retrieved sources</b><span id="source-count"></span></div><div id="sources" class="sources"></div></div>
+                </section>
+            </article>
+        </section>
+
+        <section class="panel usage-panel">
+            <div class="panel-heading">
+                <div><span class="section-eyebrow">TRANSPARENCY</span><h2>Token usage & cost</h2><p>Estimated API usage for your current browser session.</p></div>
+            </div>
+            <div class="usage-grid">
+                <div class="usage-item"><span>Input tokens</span><b id="input-tokens">0</b><small id="input-cost">$0.00000000</small></div>
+                <div class="usage-item"><span>Output tokens</span><b id="output-tokens">0</b><small id="output-cost">$0.00000000</small></div>
+                <div class="usage-item"><span>Embedding tokens</span><b id="embedding-tokens">0</b><small id="embedding-cost">$0.00000000</small></div>
+                <div class="usage-item"><span>Total tokens</span><b id="usage-total-tokens">0</b><small id="usage-total-cost">$0.00000000</small></div>
+            </div>
+            <p class="pricing-note">Cost estimates use the per-million-token prices configured in your <code>.env</code> file. Verify those values against your model's current pricing.</p>
+        </section>
+
+        <footer>DocuMind · Built with Flask, OpenAI embeddings, semantic retrieval, and Chat Completions.</footer>
+    </main>
+</div>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
