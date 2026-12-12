@@ -24,6 +24,7 @@ Use the supplied sample files in `documents/` for the initial demonstration. Rec
 - What happens when the knowledge base does not contain the answer?
 - Does general Chat mode work independently of the document library?
 - Are the displayed token and cost estimates consistent with API usage and configured prices?
+yes
 
 ## Evidence to capture
 
