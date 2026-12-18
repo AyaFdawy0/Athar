@@ -1,0 +1,11 @@
+student_id,student_name,course,assignment,midterm,final
+S1001,Maya Hassan,Introduction to Python,95,88,92
+S1002,Omar Ali,Introduction to Python,72,68,75
+S1003,Lina Mostafa,Introduction to Python,84,91,87
+S1004,Adam Samir,Introduction to Python,55,48,52
+S1005,Nour Khaled,Introduction to Python,90,94,96
+S1006,Youssef Adel,Database Fundamentals,78,82,80
+S1007,Salma Tarek,Database Fundamentals,61,58,65
+S1008,Ziad Ahmed,Database Fundamentals,88,86,91
+S1009,Farah Mahmoud,Database Fundamentals,49,55,51
+S1010,Karim Ibrahim,Database Fundamentals,93,89,95

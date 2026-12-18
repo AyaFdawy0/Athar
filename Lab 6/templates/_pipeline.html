@@ -1,0 +1,14 @@
+<aside class="panel pipeline-card" aria-labelledby="pipeline-title">
+    <div class="pipeline-top">
+        <h2 id="pipeline-title"><span class="pulse-dot" aria-hidden="true"></span>Pipeline</h2>
+        <span id="pipeline-state" class="pipeline-state">Idle</span>
+    </div>
+    <p id="pipeline-file" class="pipeline-file">{{ pipeline_hint }}</p>
+    <div class="pipeline-progress" aria-hidden="true"><div id="pipeline-bar"></div></div>
+    <ol class="pipeline-steps">
+        {% for step, name, detail in pipeline_steps %}
+        <li data-step="{{ step }}"><span>{{ loop.index }}</span><div><b>{{ name }}</b><small>{{ detail }}</small></div></li>
+        {% endfor %}
+    </ol>
+    <ul id="pipeline-log" class="pipeline-log" aria-live="polite"></ul>
+</aside>

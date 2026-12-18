@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Student analytics{% endblock %}
+{% block eyebrow %}Student data analysis{% endblock %}
+{% block heading %}Student analytics{% endblock %}
+{% block lede %}Read from <code>data/student_marks.csv</code>. Average = (assignment + midterm + final) ÷ 3.{% endblock %}
+{% block actions %}
+<label class="button button-ghost file-button"><input id="student-csv-input" type="file" accept=".csv,text/csv">Replace CSV…</label>
+<button class="button button-ghost" type="button" id="refresh-students">Refresh</button>
+{% endblock %}
+{% block content %}
+<p id="student-csv-status" class="inline-status" aria-live="polite"></p>
+
+<section class="stat-grid stat-grid-5" aria-label="Class summary">
+    <div class="stat"><span>Students</span><b id="student-total">—</b></div>
+    <div class="stat"><span>Class average</span><b id="student-average">—</b></div>
+    <div class="stat"><span>Passed</span><b id="student-passed" class="text-pass">—</b></div>
+    <div class="stat"><span>Failed</span><b id="student-failed" class="text-fail">—</b></div>
+    <div class="stat"><span>Pass rate</span><b id="student-pass-rate">—</b></div>
+</section>
+
+<section class="analytics-grid" aria-label="Charts">
+    <div class="panel">
+        <h2 class="panel-title">Grade distribution</h2>
+        <div id="grade-chart" class="bar-chart" role="img" aria-label="Grade distribution"></div>
+    </div>
+    <div class="panel">
+        <h2 class="panel-title">By course</h2>
+        <div id="course-breakdown" class="course-list"></div>
+    </div>
+    <div class="panel">
+        <h2 class="panel-title">Top and bottom</h2>
+        <div id="extremes" class="extremes"></div>
+    </div>
+</section>
+
+<section class="panel" aria-labelledby="table-title">
+    <div class="panel-heading">
+        <h2 id="table-title">All students</h2>
+        <div class="table-toolbar">
+            <label class="sr-only" for="student-search">Search students</label>
+            <input id="student-search" class="input" type="search" placeholder="Search by name, ID or course">
+            <label class="sr-only" for="student-filter">Filter by status</label>
+            <select id="student-filter" class="input">
+                <option value="all">All students</option>
+                <option value="Pass">Passed only</option>
+                <option value="Fail">Failed only</option>
+            </select>
+        </div>
+    </div>
+    <div class="table-wrap">
+        <table class="data-table student-table">
+            <thead><tr>
+                <th scope="col"><button type="button" class="sort" data-sort="student_id">ID</button></th>
+                <th scope="col"><button type="button" class="sort" data-sort="student_name">Name</button></th>
+                <th scope="col"><button type="button" class="sort" data-sort="course">Course</button></th>
+                <th scope="col" class="num">Assign.</th><th scope="col" class="num">Mid.</th><th scope="col" class="num">Final</th>
+                <th scope="col" class="num"><button type="button" class="sort" data-sort="average">Average</button></th>
+                <th scope="col">Grade</th><th scope="col">Status</th>
+            </tr></thead>
+            <tbody id="student-table-body"><tr><td colspan="9" class="empty-cell">Loading student data…</td></tr></tbody>
+        </table>
+    </div>
+    <p class="pricing-note">All names and marks are fictional. Demo rules: pass mark 60 · A ≥ 90 · B ≥ 80 · C ≥ 70 · D ≥ 60 · F below 60.</p>
+</section>
+{% endblock %}

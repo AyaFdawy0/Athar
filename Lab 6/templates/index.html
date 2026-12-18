@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#111a2d">
+    <title>Smart University Assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="app-shell">
+    <aside class="sidebar" aria-label="Sidebar">
+        <a class="brand" href="#overview">
+            <span class="brand-mark" aria-hidden="true">SU</span>
+            <span><strong>Smart University</strong><small>Assistant · Fictional demo</small></span>
+        </a>
+
+        <nav class="side-nav" aria-label="Main navigation">
+            <a class="nav-link active" href="#overview"><span class="nav-icon" aria-hidden="true">◫</span>Overview</a>
+            <a class="nav-link" href="#chat-section"><span class="nav-icon" aria-hidden="true">✦</span>Ask the assistant</a>
+            <a class="nav-link" href="#knowledge-base"><span class="nav-icon" aria-hidden="true">▤</span>University documents</a>
+            <a class="nav-link" href="#student-section"><span class="nav-icon" aria-hidden="true">▦</span>Student analytics</a>
+            <a class="nav-link" href="#usage-section"><span class="nav-icon" aria-hidden="true">$</span>Usage &amp; cost</a>
+        </nav>
+
+        <div class="sidebar-card">
+            <div class="sidebar-card-top"><span class="pulse-dot" aria-hidden="true"></span>Pipeline <span id="pipeline-state">Idle</span></div>
+            <p id="pipeline-file">Ask a question or upload a document to see each step.</p>
+            <div class="pipeline-progress" aria-hidden="true"><div id="pipeline-bar"></div></div>
+            <ol class="pipeline-steps">
+                <li data-step="upload"><span>1</span><div><b>Upload</b><small>Save document</small></div></li>
+                <li data-step="load"><span>2</span><div><b>Extract</b><small>Read text</small></div></li>
+                <li data-step="chunk"><span>3</span><div><b>Chunk</b><small>Split into passages</small></div></li>
+                <li data-step="embed"><span>4</span><div><b>Embed</b><small>Text to vectors</small></div></li>
+                <li data-step="store"><span>5</span><div><b>Store</b><small>Update index</small></div></li>
+                <li data-step="tools"><span>6</span><div><b>Tools</b><small>Search &amp; student lookups</small></div></li>
+                <li data-step="generate"><span>7</span><div><b>Answer</b><small>Compose reply</small></div></li>
+            </ol>
+            <ul id="pipeline-log" class="pipeline-log" aria-live="polite"></ul>
+        </div>
+
+        <div class="sidebar-bottom">
+            <span class="connection-dot" aria-hidden="true"></span>
+            <div><b>Chat model</b><small>{{ model }}</small></div>
+        </div>
+    </aside>
+
+    <main class="main-content" id="main">
+        <header class="topbar" id="overview">
+            <div>
+                <p class="eyebrow">Week 06 · Module 1 project</p>
+                <h1>Smart University Assistant</h1>
+                <p class="lede">Answers student questions from university documents, analyses fictional marks, and shows what every AI call costs.</p>
+            </div>
+            <div class="topbar-right">
+                <span class="pill"><span class="connection-dot" aria-hidden="true"></span><span id="model-name">{{ model }}</span></span>
+                <span class="pill pill-safe">Fictional data only</span>
+            </div>
+        </header>
+
+        <section class="overview-grid" aria-label="At a glance">
+            <article class="metric-card">
+                <div class="metric-label">University documents</div>
+                <strong id="document-count">—</strong><small><span id="chunk-count">0</span> searchable passages</small>
+            </article>
+            <article class="metric-card">
+                <div class="metric-label">Students in CSV</div>
+                <strong id="metric-students">—</strong><small>Class average <span id="metric-average">—</span></small>
+            </article>
+            <article class="metric-card">
+                <div class="metric-label">Tokens used</div>
+                <strong id="total-tokens">0</strong><small><span id="metric-requests">0</span> API request(s) this server session</small>
+            </article>
+            <article class="metric-card">
+                <div class="metric-label">Estimated cost</div>
+                <strong id="total-cost">$0.0000</strong><small>From prices in <code>.env</code></small>
+            </article>
+        </section>
+
+        <section class="panel chat-panel" id="chat-section" aria-labelledby="chat-title">
+            <div class="panel-heading">
+                <div>
+                    <p class="section-eyebrow">Student questions</p>
+                    <h2 id="chat-title">Ask the assistant</h2>
+                    <p>The assistant searches university documents and calls student tools when it needs them. Every tool call and source is shown below the answer.</p>
+                </div>
+                <button type="button" class="button button-ghost" id="clear-chat">New conversation</button>
+            </div>
+
+            <div class="mode-switch" role="radiogroup" aria-label="Assistant mode">
+                <label class="mode-option">
+                    <input type="radio" name="mode" value="assistant" checked>
+                    <span><b>University assistant</b><small>Documents (RAG) + student tools</small></span>
+                </label>
+                <label class="mode-option">
+                    <input type="radio" name="mode" value="chat">
+                    <span><b>General chat</b><small>Plain Chat Completion, no tools</small></span>
+                </label>
+            </div>
+
+            <div id="chat-thread" class="chat-thread" aria-live="polite">
+                <div class="chat-empty" id="chat-empty">
+                    <p class="chat-empty-title">Try one of these</p>
+                    <div class="suggestion-groups">
+                        <div>
+                            <span class="suggestion-label">University documents</span>
+                            <button type="button" class="suggestion" data-prompt="When is the final examination timetable published?">When is the exam timetable published?</button>
+                            <button type="button" class="suggestion" data-prompt="What should I bring to an examination?">What should I bring to an exam?</button>
+                            <button type="button" class="suggestion" data-prompt="How do I register for courses, and how many credit hours can I take?">How do I register for courses?</button>
+                        </div>
+                        <div>
+                            <span class="suggestion-label">Student tools</span>
+                            <button type="button" class="suggestion" data-prompt="What is the average and grade of student S1001?">Average and grade of S1001</button>
+                            <button type="button" class="suggestion" data-prompt="Did student S1004 pass? Explain using the pass mark.">Did S1004 pass?</button>
+                            <button type="button" class="suggestion" data-prompt="Give me a summary of the Database Fundamentals class results.">Database class summary</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <form class="composer" id="composer">
+                <label class="sr-only" for="prompt">Your question</label>
+                <textarea id="prompt" rows="2" placeholder="Ask about exams, registration, grades, or a student ID like S1003…" maxlength="6000"></textarea>
+                <button class="button button-primary" id="send-btn" type="submit">Ask</button>
+            </form>
+            <div class="composer-footer">
+                <span id="status">Enter to send · Shift + Enter for a new line</span>
+                <span id="char-count">0 / 6000</span>
+            </div>
+            <div id="error-message" class="error-message" role="alert"></div>
+        </section>
+
+        <div class="content-grid">
+            <section class="panel" id="knowledge-base" aria-labelledby="kb-title">
+                <div class="panel-heading">
+                    <div>
+                        <p class="section-eyebrow">Document search</p>
+                        <h2 id="kb-title">University documents</h2>
+                        <p>Guides and regulations the assistant can search. Files in <code>documents/</code> are indexed on start-up.</p>
+                    </div>
+                    <span class="count-badge" id="document-count-badge">0 files</span>
+                </div>
+
+                <label class="drop-zone" id="drop-zone" for="file-input">
+                    <input id="file-input" type="file" multiple accept=".pdf,.docx,.txt,.md">
+                    <span class="upload-icon" aria-hidden="true">↑</span>
+                    <strong>Drop files here or <u>browse</u></strong>
+                    <small>PDF, DOCX, TXT or MD · up to 15 MB</small>
+                </label>
+                <div class="upload-row">
+                    <span id="upload-status" aria-live="polite">No files selected</span>
+                    <button class="button button-primary" id="upload-btn" type="button">Upload &amp; index</button>
+                </div>
+                <div class="library-heading"><b>Indexed documents</b><span id="embedding-model"></span></div>
+                <ul id="document-list" class="document-list"><li class="doc-empty">Loading documents…</li></ul>
+            </section>
+
+            <section class="panel" id="usage-section" aria-labelledby="usage-title">
+                <div class="panel-heading">
+                    <div>
+                        <p class="section-eyebrow">API usage tracking</p>
+                        <h2 id="usage-title">Tokens &amp; estimated cost</h2>
+                        <p>Totals since the server started. Every request is also appended to <code>data/usage_log.csv</code>.</p>
+                    </div>
+                    <button type="button" class="button button-ghost" id="reset-usage">Reset totals</button>
+                </div>
+                <div class="usage-grid">
+                    <div class="usage-item"><span>Input tokens</span><b id="input-tokens">0</b><small id="input-cost">$0.0000</small></div>
+                    <div class="usage-item"><span>Output tokens</span><b id="output-tokens">0</b><small id="output-cost">$0.0000</small></div>
+                    <div class="usage-item"><span>Embedding tokens</span><b id="embedding-tokens">0</b><small id="embedding-cost">$0.0000</small></div>
+                    <div class="usage-item usage-total"><span>Total</span><b id="usage-total-tokens">0</b><small id="usage-total-cost">$0.0000</small></div>
+                </div>
+                <p class="pricing-note" id="pricing-note">Cost = tokens ÷ 1,000,000 × price per million.</p>
+                <h3 class="subheading">Recent requests</h3>
+                <div class="table-wrap">
+                    <table class="data-table usage-table">
+                        <thead><tr><th scope="col">Time</th><th scope="col">Type</th><th scope="col">Request</th><th scope="col" class="num">Tokens</th><th scope="col" class="num">Cost</th></tr></thead>
+                        <tbody id="usage-history"><tr><td colspan="5" class="empty-cell">No API requests yet.</td></tr></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <section class="panel student-panel" id="student-section" aria-labelledby="students-title">
+            <div class="panel-heading">
+                <div>
+                    <p class="section-eyebrow">Student data analysis</p>
+                    <h2 id="students-title">Student marks</h2>
+                    <p>Read from <code>data/student_marks.csv</code>. Average = (assignment + midterm + final) ÷ 3.</p>
+                </div>
+                <div class="cluster">
+                    <label class="button button-ghost file-button">
+                        <input id="student-csv-input" type="file" accept=".csv,text/csv">Replace CSV…
+                    </label>
+                    <button class="button button-ghost" type="button" id="refresh-students">Refresh</button>
+                </div>
+            </div>
+            <p id="student-csv-status" class="inline-status" aria-live="polite"></p>
+
+            <div class="student-summary-grid">
+                <div class="usage-item"><span>Students</span><b id="student-total">—</b></div>
+                <div class="usage-item"><span>Class average</span><b id="student-average">—</b></div>
+                <div class="usage-item"><span>Passed</span><b id="student-passed" class="text-pass">—</b></div>
+                <div class="usage-item"><span>Failed</span><b id="student-failed" class="text-fail">—</b></div>
+                <div class="usage-item"><span>Pass rate</span><b id="student-pass-rate">—</b></div>
+            </div>
+
+            <div class="analytics-grid">
+                <div class="chart-card">
+                    <h3 class="subheading">Grade distribution</h3>
+                    <div id="grade-chart" class="bar-chart" role="img" aria-label="Grade distribution"></div>
+                </div>
+                <div class="chart-card">
+                    <h3 class="subheading">By course</h3>
+                    <div id="course-breakdown" class="course-list"></div>
+                </div>
+                <div class="chart-card">
+                    <h3 class="subheading">Top and bottom</h3>
+                    <div id="extremes" class="extremes"></div>
+                </div>
+            </div>
+
+            <div class="table-toolbar">
+                <label class="sr-only" for="student-search">Search students</label>
+                <input id="student-search" class="input" type="search" placeholder="Search by name, ID or course">
+                <label class="sr-only" for="student-filter">Filter by status</label>
+                <select id="student-filter" class="input">
+                    <option value="all">All students</option>
+                    <option value="Pass">Passed only</option>
+                    <option value="Fail">Failed only</option>
+                </select>
+            </div>
+            <div class="table-wrap">
+                <table class="data-table student-table">
+                    <thead><tr>
+                        <th scope="col"><button type="button" class="sort" data-sort="student_id">ID</button></th>
+                        <th scope="col"><button type="button" class="sort" data-sort="student_name">Name</button></th>
+                        <th scope="col"><button type="button" class="sort" data-sort="course">Course</button></th>
+                        <th scope="col" class="num">Assign.</th><th scope="col" class="num">Mid.</th><th scope="col" class="num">Final</th>
+                        <th scope="col" class="num"><button type="button" class="sort" data-sort="average">Average</button></th>
+                        <th scope="col">Grade</th><th scope="col">Status</th>
+                    </tr></thead>
+                    <tbody id="student-table-body"><tr><td colspan="9" class="empty-cell">Loading student data…</td></tr></tbody>
+                </table>
+            </div>
+
+            <div class="student-tool">
+                <div>
+                    <h3 class="subheading">Run a tool directly</h3>
+                    <p>The same Python functions the assistant calls, run without the AI model (no token cost).</p>
+                </div>
+                <form class="student-tool-form" id="student-tool-form">
+                    <label class="sr-only" for="student-id-input">Student ID</label>
+                    <input id="student-id-input" class="input" type="text" placeholder="Student ID, e.g. S1001" autocomplete="off" spellcheck="false">
+                    <button class="button button-dark" type="submit" data-tool="get_student_result">get_student_result</button>
+                    <button class="button button-ghost" type="submit" data-tool="check_pass_status">check_pass_status</button>
+                </form>
+                <div id="student-tool-result" class="student-tool-result" aria-live="polite"></div>
+            </div>
+            <p class="pricing-note">All names and marks are fictional. Demo rules: pass mark 60 · A ≥ 90 · B ≥ 80 · C ≥ 70 · D ≥ 60 · F below 60.</p>
+        </section>
+
+        <footer>Smart University Assistant · Flask, OpenAI Chat Completions with function calling, embeddings &amp; cosine-similarity retrieval.</footer>
+    </main>
+</div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

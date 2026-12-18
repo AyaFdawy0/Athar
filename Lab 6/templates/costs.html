@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Usage &amp; cost{% endblock %}
+{% block eyebrow %}API usage tracking{% endblock %}
+{% block heading %}Usage &amp; cost{% endblock %}
+{% block lede %}Totals since the server started. Every request is also appended to <code>data/usage_log.csv</code>.{% endblock %}
+{% block actions %}<button type="button" class="button button-ghost" id="reset-usage">Reset totals</button>{% endblock %}
+{% block content %}
+<section class="stat-grid" aria-label="Token totals">
+    <div class="stat"><span>Input tokens</span><b id="input-tokens">0</b><small id="input-cost">$0.0000</small></div>
+    <div class="stat"><span>Output tokens</span><b id="output-tokens">0</b><small id="output-cost">$0.0000</small></div>
+    <div class="stat"><span>Embedding tokens</span><b id="embedding-tokens">0</b><small id="embedding-cost">$0.0000</small></div>
+    <div class="stat stat-total"><span>Total · <span id="metric-requests">0</span> request(s)</span><b id="usage-total-tokens">0</b><small id="usage-total-cost">$0.0000</small></div>
+</section>
+<p class="pricing-note" id="pricing-note">Cost = tokens ÷ 1,000,000 × price per million.</p>
+
+<section class="panel" aria-labelledby="history-title">
+    <h2 class="panel-title" id="history-title">Recent requests</h2>
+    <div class="table-wrap">
+        <table class="data-table usage-table">
+            <thead><tr><th scope="col">Time</th><th scope="col">Type</th><th scope="col">Request</th><th scope="col" class="num">Tokens</th><th scope="col" class="num">Cost</th></tr></thead>
+            <tbody id="usage-history"><tr><td colspan="5" class="empty-cell">No API requests yet.</td></tr></tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

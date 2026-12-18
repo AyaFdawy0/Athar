@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Ask the assistant{% endblock %}
+{% block eyebrow %}Student questions{% endblock %}
+{% block heading %}Ask the assistant{% endblock %}
+{% block lede %}The assistant searches university documents and calls student tools when it needs them. Every tool call and source is shown below the answer.{% endblock %}
+{% block actions %}<button type="button" class="button button-ghost" id="clear-chat">New conversation</button>{% endblock %}
+{% block content %}
+{% set pipeline_hint = "Ask a question to see each step." %}
+{% set pipeline_steps = [("tools", "Tools", "Search & student lookups"), ("generate", "Answer", "Compose reply")] %}
+<div class="with-pipeline">
+    <section class="panel chat-panel" aria-label="Conversation">
+        <div class="mode-switch" role="radiogroup" aria-label="Assistant mode">
+            <label class="mode-option">
+                <input type="radio" name="mode" value="assistant" checked>
+                <span><b>University assistant</b><small>Documents (RAG) + student tools</small></span>
+            </label>
+            <label class="mode-option">
+                <input type="radio" name="mode" value="chat">
+                <span><b>General chat</b><small>Plain Chat Completion, no tools</small></span>
+            </label>
+        </div>
+
+        <div id="chat-thread" class="chat-thread" aria-live="polite">
+            <div class="chat-empty" id="chat-empty">
+                <p class="chat-empty-title">Try one of these</p>
+                <div class="suggestion-groups">
+                    <div>
+                        <span class="suggestion-label">University documents</span>
+                        <button type="button" class="suggestion" data-prompt="When is the final examination timetable published?">When is the exam timetable published?</button>
+                        <button type="button" class="suggestion" data-prompt="What should I bring to an examination?">What should I bring to an exam?</button>
+                        <button type="button" class="suggestion" data-prompt="How do I register for courses, and how many credit hours can I take?">How do I register for courses?</button>
+                    </div>
+                    <div>
+                        <span class="suggestion-label">Student tools</span>
+                        <button type="button" class="suggestion" data-prompt="What is the average and grade of student S1001?">Average and grade of S1001</button>
+                        <button type="button" class="suggestion" data-prompt="Did student S1004 pass? Explain using the pass mark.">Did S1004 pass?</button>
+                        <button type="button" class="suggestion" data-prompt="Give me a summary of the Database Fundamentals class results.">Database class summary</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <form class="composer" id="composer">
+            <label class="sr-only" for="prompt">Your question</label>
+            <textarea id="prompt" rows="2" placeholder="Ask about exams, registration, grades, or a student ID like S1003…" maxlength="6000"></textarea>
+            <button class="button button-primary" id="send-btn" type="submit">Ask</button>
+        </form>
+        <div class="composer-footer">
+            <span id="status">Enter to send · Shift + Enter for a new line</span>
+            <span id="char-count">0 / 6000</span>
+        </div>
+        <div id="error-message" class="error-message" role="alert"></div>
+    </section>
+    {% include "_pipeline.html" %}
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#111a2d">
+    <title>{% block title %}{% endblock %} · Smart University Assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body data-page="{{ active }}">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="app-shell">
+    <aside class="sidebar" aria-label="Sidebar">
+        <a class="brand" href="{{ url_for('home') }}">
+            <span class="brand-mark" aria-hidden="true">SU</span>
+            <span><strong>Smart University</strong><small>Assistant · Fictional demo</small></span>
+        </a>
+
+        <nav class="side-nav" aria-label="Main navigation">
+            {% for item in nav %}
+            <a class="nav-link{% if item.endpoint == active %} active{% endif %}" href="{{ item.url }}"
+               {% if item.endpoint == active %}aria-current="page"{% endif %}>
+                <span class="nav-icon" aria-hidden="true">{{ item.icon }}</span>{{ item.label }}
+            </a>
+            {% if loop.first %}<p class="nav-group">Tools</p>{% endif %}
+            {% endfor %}
+        </nav>
+
+        <div class="sidebar-bottom">
+            <span class="connection-dot" aria-hidden="true"></span>
+            <div><b>Chat model</b><small id="model-name">{{ model }}</small></div>
+        </div>
+    </aside>
+
+    <main class="main-content" id="main">
+        <header class="page-header">
+            <div>
+                <p class="eyebrow">{% block eyebrow %}Smart University Assistant{% endblock %}</p>
+                <h1>{% block heading %}{% endblock %}</h1>
+                <p class="lede">{% block lede %}{% endblock %}</p>
+            </div>
+            <div class="page-actions">{% block actions %}<span class="pill pill-safe">Fictional data only</span>{% endblock %}</div>
+        </header>
+
+        {% block content %}{% endblock %}
+
+        <footer>Smart University Assistant · Flask, OpenAI Chat Completions with function calling, embeddings &amp; cosine-similarity retrieval.</footer>
+    </main>
+</div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

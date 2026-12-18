@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Student lookup{% endblock %}
+{% block eyebrow %}Run a tool directly{% endblock %}
+{% block heading %}Student lookup{% endblock %}
+{% block lede %}The same Python functions the assistant calls, run without the AI model — no token cost.{% endblock %}
+{% block content %}
+<section class="panel narrow" aria-labelledby="lookup-title">
+    <h2 class="panel-title" id="lookup-title">Find a student</h2>
+    <form class="student-tool-form" id="student-tool-form">
+        <label class="field-label" for="student-id-input">Student ID</label>
+        <div class="student-tool-row">
+            <input id="student-id-input" class="input" type="text" placeholder="e.g. S1001" autocomplete="off" spellcheck="false">
+            <button class="button button-dark" type="submit" data-tool="get_student_result">get_student_result</button>
+            <button class="button button-ghost" type="submit" data-tool="check_pass_status">check_pass_status</button>
+        </div>
+    </form>
+    <div id="student-tool-result" class="student-tool-result" aria-live="polite"></div>
+</section>
+
+<section class="panel narrow" aria-labelledby="tools-help-title">
+    <h2 class="panel-title" id="tools-help-title">What each tool returns</h2>
+    <dl class="help-list">
+        <div><dt><code>get_student_result</code></dt><dd>Course, the three marks, average, letter grade and pass/fail status.</dd></div>
+        <div><dt><code>check_pass_status</code></dt><dd>Average compared with the pass mark (60), with a short explanation.</dd></div>
+    </dl>
+</section>
+{% endblock %}
