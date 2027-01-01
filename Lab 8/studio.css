@@ -1,0 +1,8 @@
+/* SKIN Studio light; DEVICE responsive web; MODE operate; SCENE student at desk or phone; JOB learn one topic; SIGNATURE numbered editorial sections. */
+:root { --studio-ink:#121212; --studio-blue:#2337FF; --studio-muted:#5A5A57; }
+.block-container { max-width: 940px; padding-top: 3rem; padding-bottom: 3rem; }
+[data-testid="stHeading"] h1 { font-family: Georgia, serif; font-weight: 400; letter-spacing: -.035em; font-size: clamp(2.3rem, 6vw, 4rem); }
+[data-testid="stMetricValue"] { font-variant-numeric: tabular-nums; }
+[data-testid="stButton"] button, [data-testid="stFormSubmitButton"] button, [data-testid="stDownloadButton"] button { min-height: 44px; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--studio-blue); outline-offset: 2px; }
+@media(max-width: 640px) { .block-container { padding-top: 2rem; padding-left: 1rem; padding-right: 1rem; } }

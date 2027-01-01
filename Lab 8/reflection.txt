@@ -1,0 +1,4 @@
+I would add source references so students can verify explanations.
+I would add difficulty levels and automatic quiz feedback.
+I would improve guardrail evaluation using more diverse test inputs.
+I would compare the pipeline and manager using actual traces, latency and token usage.
